@@ -9,7 +9,7 @@ namespace bbr {
 // For the song select screen (ui_scripts/Options/BBRR_speed.lua):
 //   "bbrr.speed.step" -> applies any LB / RB presses, writes the speed ("1.5x") into
 //                        stored string STR119 and returns "1" when that text changed
-std::string SpeedCommand(const std::string& command);
+std::string SpeedCommand(const std::string& command, const std::string& key);
 
 // How long an arrow of the song being played takes from its launch point to the target line
 // at the current scroll speed, in seconds (the usual flight of the song's notes divided by

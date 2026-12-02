@@ -166,7 +166,8 @@ REX_HOOK_RAW(sub_820E6E50) {
   if (ctx.r3.u32 == 0 && state >= 0x10000) {
     uint16_t read;
     std::memcpy(&read, base + state + 4, 2);
-    bbr::NoteGuestButtons(user, __builtin_bswap16(read));
+    // +6 / +7: left / right trigger (one byte each, 0-255).
+    bbr::NoteGuestButtons(user, __builtin_bswap16(read), base[state + 6], base[state + 7]);
   }
   if (!REXCVAR_GET(autoplay) || user >= 4 || state < 0x10000 || !g_song_on.load()) return;
   // Only the slot(s) that play are pressed for, and only there are the player's own buttons

@@ -284,7 +284,7 @@ void MarkChanged(uint32_t note) {
   if (it != g_notes.end()) it->second.changed = true;
 }
 
-// LB / RB: one step down / up through the settings screen's list of speeds. Returns
+// LB / RB (LT / RT in Practice): one step down / up through the settings screen's list of speeds. Returns
 // whether a button was pressed.
 bool TakeSteps() {
   const int steps = bbr::TakeShoulderSteps();
@@ -297,7 +297,8 @@ bool TakeSteps() {
     bbr::SettingsCommand("bbrr.set", "scroll_speed", std::to_string(wanted));
     g_retime.store(true);
     bbr::SettingsCommand("bbrr.save", "", "");
-    REXLOG_INFO("[modifiers] scroll speed set to {:.2f}x with {}", Speed(), steps > 0 ? "RB" : "LB");
+    REXLOG_INFO("[modifiers] scroll speed set to {:.2f}x with {}", Speed(),
+                bbr::PracticeControls() ? (steps > 0 ? "RT" : "LT") : (steps > 0 ? "RB" : "LB"));
   }
   return true;
 }
@@ -436,10 +437,16 @@ double bbr::TypicalFlight() {
   return BaseFlightLocked() / Speed();
 }
 
-std::string bbr::SpeedCommand(const std::string& command) {
+std::string bbr::SpeedCommand(const std::string& command, const std::string& key) {
   if (command == "bbrr.speed.poll") return g_notice.exchange(false) ? "1" : "";
+  if (command == "bbrr.speed.practice") {
+    // The song select screen and the HUD: key "1" in Practice mode, where the game uses LB
+    // itself, so the scroll speed moves to LT / RT.
+    bbr::SetPracticeControls(key == "1");
+    return "";
+  }
   if (command == "bbrr.speed.step") {
-    // Song select screen: LB / RB step the speed; the value to show goes into STR119.
+    // Song select screen: LB / RB (LT / RT in Practice) step the speed; the value to show goes into STR119.
     TakeSteps();
     uint8_t* base = bbr::GuestBase();
     if (!base) return "";

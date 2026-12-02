@@ -456,7 +456,7 @@ std::string SettingsCommand(const std::string& command, const std::string& key, 
   }
   if (command.rfind("bbrr.metro.", 0) == 0) return MetronomeCommand(command, key, value);
   if (command.rfind("bbrr.hit.", 0) == 0) return HitCommand(command);
-  if (command.rfind("bbrr.speed.", 0) == 0) return SpeedCommand(command);
+  if (command.rfind("bbrr.speed.", 0) == 0) return SpeedCommand(command, key);
   if (command.rfind("bbrr.autoplay.", 0) == 0) return AutoplayCommand(command, key);
   if (command == "bbrr.ui.keep") {
     // key = "x0,y0,x1,y1": a rectangle whose contents must not follow a window edge.
@@ -597,6 +597,7 @@ std::string SettingsStrings() {
                     "BBRR_T_action_keys_reset = Reset Keys\n"
                     "BBRR_SPEED_LABEL = Scroll Speed\n"
                     "BBRR_SPEED_HINT = ~~{LB}~~ Change ~~{RB}~~\n"
+                    "BBRR_SPEED_HINT_PRACTICE = ~~{LT}~~ Change ~~{RT}~~\n"
                     "BBRR_BPM = BPM\n"
                     "BBRR_LENGTH = Length\n"
                     "BBRR_RESTART_NOTE = A new Resolution or Frame Rate applies after a restart\n"

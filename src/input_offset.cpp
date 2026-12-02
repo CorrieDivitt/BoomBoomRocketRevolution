@@ -137,6 +137,7 @@ std::atomic<double> g_last_press{0.0};
 std::atomic<bool> g_thread_started{false};
 std::atomic<int> g_shoulder_steps{0};
 std::atomic<double> g_shoulder_time{0.0};
+std::atomic<bool> g_practice_controls{false};
 
 #if defined(_WIN32)
 struct PadState {  // XINPUT_STATE, declared here so no XInput header/library is needed
@@ -505,25 +506,43 @@ bool bbr::SongTimeNow(double* out) {
 // The game's controller read (src/autoplay.cpp hook on sub_820E6E50): LB (0x0100) / RB
 // (0x0200) presses step the scroll speed down / up (src/modifiers.cpp). Every source the game
 // sees counts: XInput and SDL pads and the keyboard (Q / E).
-// Holding a shoulder button keeps stepping: the first repeat after kRepeatDelay, then one
+// In Practice mode the game itself changes the song's play speed with LB, so there the
+// scroll speed is stepped with LT / RT instead and LB / RB are left to the game.
+// Holding a button keeps stepping: the first repeat after kRepeatDelay, then one
 // step every kRepeatEvery, until the button is let go (or the speed reaches its end).
-void bbr::NoteGuestButtons(uint32_t user, uint16_t buttons) {
+void bbr::SetPracticeControls(bool practice) {
+  if (g_practice_controls.exchange(practice) != practice) {
+    REXLOG_INFO("[modifiers] scroll speed buttons: {}", practice ? "LT / RT (Practice)" : "LB / RB");
+  }
+}
+
+bool bbr::PracticeControls() { return g_practice_controls.load(std::memory_order_relaxed); }
+
+void bbr::NoteGuestButtons(uint32_t user, uint16_t buttons, uint8_t left_trigger, uint8_t right_trigger) {
   constexpr double kRepeatDelay = 0.4, kRepeatEvery = 0.15;
+  constexpr uint8_t kTriggerThreshold = 30;  // XINPUT_GAMEPAD_TRIGGER_THRESHOLD
+  constexpr uint16_t kDown = 0x0100, kUp = 0x0200;
   static uint16_t previous[4] = {};
   static double next_repeat[4][2] = {};
   if (user >= 4) return;
-  const uint16_t shoulders = buttons & 0x0300;
-  const uint16_t pressed = shoulders & ~previous[user];
-  previous[user] = shoulders;
+  uint16_t held = 0;  // kDown / kUp: the speed down / up buttons in use for this mode
+  if (PracticeControls()) {
+    if (left_trigger > kTriggerThreshold) held |= kDown;
+    if (right_trigger > kTriggerThreshold) held |= kUp;
+  } else {
+    held = buttons & (kDown | kUp);
+  }
+  const uint16_t pressed = held & ~previous[user];
+  previous[user] = held;
   const double now = Now();
   int steps = 0;
   for (int i = 0; i < 2; ++i) {
-    const uint16_t bit = i == 0 ? 0x0100 : 0x0200;  // LB, RB
+    const uint16_t bit = i == 0 ? kDown : kUp;
     const int step = i == 0 ? -1 : 1;
     if (pressed & bit) {
       steps += step;
       next_repeat[user][i] = now + kRepeatDelay;
-    } else if ((shoulders & bit) && now >= next_repeat[user][i]) {
+    } else if ((held & bit) && now >= next_repeat[user][i]) {
       steps += step;
       next_repeat[user][i] = now + kRepeatEvery;
     }
