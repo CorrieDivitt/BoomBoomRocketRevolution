@@ -57,7 +57,7 @@ in any folder above it. `--dlc_path=<folder>` uses a different DLC folder.
 | | City Lighting | Off, Low, Medium (default), High, Very High, Acid Trip (deliberately over the top, no brightness cap): buildings near a firework are lit in its colour, fading with distance; Off is the original look; changes at once |
 | | Water Glow | Off, Low, Medium, High (default): the moonlit shine on the water takes the colour of the fireworks and moves to where they burst, and their colour washes lightly over the water; changes at once |
 | | Glow | Off (default), Low, Medium, High: a soft glow around fireworks and other bright things, but not the HUD; changes at once |
-| Modifiers | Scroll Speed | 0.25x to 4x in steps of 0.25 (default 1x). Arrows travel faster and sit further apart, as in StepMania; the timing against the music does not change. During a song, **RB** raises it and **LB** lowers it one step (hold the button to keep going), without pausing (in Practice mode, where the game uses LB to slow the song down, **RT** / **LT** do this instead); the new speed shows briefly in the middle of the screen and is saved |
+| Modifiers | Scroll Speed | 0.25x to 4x in steps of 0.25 (default 1x). Arrows travel faster and sit further apart, as in StepMania; the timing against the music does not change. During a song, **RB** raises it and **LB** lowers it one step (hold the button to keep going), without pausing (in Practice mode the game's slow motion moves from LB to **LT** and the Bonus Run to **RT**, so LB / RB stay the scroll speed); the new speed shows briefly in the middle of the screen and is saved |
 | | Show Accuracy | After each hit, shows how early (+) or late (-) it was in milliseconds; adds a timing line to the results screen |
 | | Assist Tick | Plays a click at the exact moment of every rocket |
 | | Autoplay | Off (default) or On: every rocket is hit automatically at exactly the right moment. While the song plays your own A, B, X and Y presses are ignored (they work again in the pause menu). For showing the game off and for testing - a song in which Autoplay was on at any moment saves no score, locally or on the leaderboards, and earns no achievements; and once it has been used the game does not save its profile again until it is restarted |
@@ -92,7 +92,7 @@ there replaces the assist tick; without a file the built-in click is used. See t
 Each song's bar shows its length at the left and its tempo at the right. The tempo is the song's
 BPM multiplied by the current scroll speed, so it tells you how fast the arrows will feel. On the
 song select screen the scroll speed is shown to the right of the list, and **LB** / **RB** lower
-and raise it there too (**LT** / **RT** when you chose Practice).
+and raise it there too.
 
 ## Visualizer
 **Single Player > Visualizer** sets off fireworks to whatever music is playing on the PC. Hold
@@ -116,7 +116,7 @@ Settings can also be given when starting the game; these win over the saved sett
 | `--game_debug_log=true` | Write the game's own debug messages to the log |
 | `--game_volume=<n>` | The whole game's sound: 1 is as the game made it; the default is 1.5 (150%), as the original mix is quiet next to other PC sound. Up to 2 |
 | `--scroll_speed=<n>` | Scroll speed multiplier, any value from 0.25 to 8 |
-| `--scroll_speed_buttons=false` | LB / RB (LT / RT in Practice) do not change the scroll speed |
+| `--scroll_speed_buttons=false` | LB / RB do not change the scroll speed |
 | `--no_background_draws=<list>` | Which draws No Background skips (vertex:pixel shader hash pairs); only needed if something is hidden that should not be, or the other way round |
 | `--hdr_paper_white_nits=<n>` / `--hdr_peak_nits=<n>` | HDR: brightness of ordinary white (default 200) and of the brightest highlights (default: what the display reports) |
 

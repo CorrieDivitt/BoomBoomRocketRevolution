@@ -31,6 +31,7 @@
 #include <rex/hook.h>
 #include <rex/logging.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -158,6 +159,39 @@ std::string bbr::AutoplayCommand(const std::string& command, const std::string& 
   return "";
 }
 
+// Practice mode, during a song: the game slows the song down with LB, which is also the scroll
+// speed down button (src/input_offset.cpp). So the game is shown a remapped pad:
+//   LB / RB -> taken out (the scroll speed only; the game never uses RB in a song),
+//   LT      -> LB (the game's slow motion),
+//   RT      -> RT (the Bonus Run, which the game starts with either trigger).
+// The keyboard holds both triggers on one key (Space by default): when both triggers go down
+// together they are the Bonus Run only, as before, until both are let go.
+// +4 buttons (16 bits, big endian), +6 / +7 left / right trigger (0-255).
+namespace {
+void PracticeRemap(uint8_t* base, uint32_t state, uint32_t user, uint16_t buttons) {
+  constexpr uint8_t kThreshold = 30;  // XINPUT_GAMEPAD_TRIGGER_THRESHOLD
+  constexpr uint16_t kLB = 0x0100, kRB = 0x0200;
+  static bool previous_lt[4] = {}, previous_rt[4] = {}, together[4] = {};
+  const uint8_t lt = base[state + 6], rt = base[state + 7];
+  const bool lt_on = lt > kThreshold, rt_on = rt > kThreshold;
+  if (lt_on && rt_on && !previous_lt[user] && !previous_rt[user]) together[user] = true;
+  if (!lt_on && !rt_on) together[user] = false;
+  previous_lt[user] = lt_on;
+  previous_rt[user] = rt_on;
+  uint16_t out = buttons & ~(kLB | kRB);
+  uint8_t out_rt = rt;
+  if (together[user]) {
+    out_rt = std::max(lt, rt);  // keyboard / both triggers at once: Bonus Run only
+  } else if (lt_on) {
+    out |= kLB;  // slow motion
+  }
+  const uint16_t write = __builtin_bswap16(out);
+  std::memcpy(base + state + 4, &write, 2);
+  base[state + 6] = 0;
+  base[state + 7] = out_rt;
+}
+}  // namespace
+
 // The game's controller read: sub_820E6E50(user index, XINPUT_STATE*) -> 0 or an error.
 // XINPUT_STATE: +0 packet number, +4 buttons (16 bits), then triggers and sticks.
 REX_HOOK_RAW(sub_820E6E50) {
@@ -166,8 +200,9 @@ REX_HOOK_RAW(sub_820E6E50) {
   if (ctx.r3.u32 == 0 && state >= 0x10000) {
     uint16_t read;
     std::memcpy(&read, base + state + 4, 2);
-    // +6 / +7: left / right trigger (one byte each, 0-255).
-    bbr::NoteGuestButtons(user, __builtin_bswap16(read), base[state + 6], base[state + 7]);
+    const uint16_t buttons = __builtin_bswap16(read);
+    bbr::NoteGuestButtons(user, buttons);
+    if (user < 4 && g_song_on.load() && bbr::PracticeControls()) PracticeRemap(base, state, user, buttons);
   }
   if (!REXCVAR_GET(autoplay) || user >= 4 || state < 0x10000 || !g_song_on.load()) return;
   // Only the slot(s) that play are pressed for, and only there are the player's own buttons

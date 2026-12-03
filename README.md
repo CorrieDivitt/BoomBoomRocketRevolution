@@ -57,7 +57,7 @@ Windows program, not an emulator running it.
 
 ### Modifiers
 - **Scroll Speed:** 0.25x to 4x; arrows travel faster and further apart while the timing stays the same.
-  Change it mid-song with LB / RB (LT / RT in Practice mode), and see it on the song select screen.
+  Change it mid-song with LB / RB, and see it on the song select screen. In Practice mode slow motion moves to LT and Bonus Run to RT.
 - **Autoplay:** watch any song played perfectly (no scores or achievements are saved).
 - **Background Off:** hides the city behind the arrows for distraction-free practice.
 - **Camera Speed:** slows the camera's flight through the city, down to standing still, for anyone the
@@ -122,7 +122,8 @@ Unzip the new version over the old folder. Your game files, DLC, saves, profiles
 |---|---|---|
 | A / B / X / Y (play the arrows) | A / B / X / Y | S / D / A / W (as on the pad), Enter is A too, Backspace is B too |
 | Menus | D-pad | Arrow keys |
-| Scroll speed down / up (in a song) | LB / RB (Practice: LT / RT) | Q / E |
+| Scroll speed down / up (in a song) | LB / RB | Q / E |
+| Practice: slow motion / Bonus Run | LT / RT | - / Space |
 | Bonus Run | Both triggers | Space |
 | Pause | Start | Esc |
 | Back | Back | Tab |

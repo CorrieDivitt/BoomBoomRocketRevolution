@@ -506,32 +506,26 @@ bool bbr::SongTimeNow(double* out) {
 // The game's controller read (src/autoplay.cpp hook on sub_820E6E50): LB (0x0100) / RB
 // (0x0200) presses step the scroll speed down / up (src/modifiers.cpp). Every source the game
 // sees counts: XInput and SDL pads and the keyboard (Q / E).
-// In Practice mode the game itself changes the song's play speed with LB, so there the
-// scroll speed is stepped with LT / RT instead and LB / RB are left to the game.
+// In Practice mode the game itself slows the song down with LB; there the game is shown LT as
+// its LB instead (src/autoplay.cpp), so LB / RB still step the scroll speed.
 // Holding a button keeps stepping: the first repeat after kRepeatDelay, then one
 // step every kRepeatEvery, until the button is let go (or the speed reaches its end).
 void bbr::SetPracticeControls(bool practice) {
   if (g_practice_controls.exchange(practice) != practice) {
-    REXLOG_INFO("[modifiers] scroll speed buttons: {}", practice ? "LT / RT (Practice)" : "LB / RB");
+    REXLOG_INFO("[modifiers] practice controls {}: {}", practice ? "on" : "off",
+                practice ? "LB / RB scroll speed, LT slow motion, RT Bonus Run" : "game's own");
   }
 }
 
 bool bbr::PracticeControls() { return g_practice_controls.load(std::memory_order_relaxed); }
 
-void bbr::NoteGuestButtons(uint32_t user, uint16_t buttons, uint8_t left_trigger, uint8_t right_trigger) {
+void bbr::NoteGuestButtons(uint32_t user, uint16_t buttons) {
   constexpr double kRepeatDelay = 0.4, kRepeatEvery = 0.15;
-  constexpr uint8_t kTriggerThreshold = 30;  // XINPUT_GAMEPAD_TRIGGER_THRESHOLD
-  constexpr uint16_t kDown = 0x0100, kUp = 0x0200;
+  constexpr uint16_t kDown = 0x0100, kUp = 0x0200;  // LB, RB
   static uint16_t previous[4] = {};
   static double next_repeat[4][2] = {};
   if (user >= 4) return;
-  uint16_t held = 0;  // kDown / kUp: the speed down / up buttons in use for this mode
-  if (PracticeControls()) {
-    if (left_trigger > kTriggerThreshold) held |= kDown;
-    if (right_trigger > kTriggerThreshold) held |= kUp;
-  } else {
-    held = buttons & (kDown | kUp);
-  }
+  const uint16_t held = buttons & (kDown | kUp);
   const uint16_t pressed = held & ~previous[user];
   previous[user] = held;
   const double now = Now();
